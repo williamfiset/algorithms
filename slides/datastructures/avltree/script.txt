@@ -44,7 +44,7 @@ However, notice that there's a slight problem, if node A had a parent node then 
 So we change that link to now point to B. This step is usually done on the recursive callback using the return value of the rightRotate function.
 
 
-We just finished looking at the case where each node has a reference to the left and right child nodes, but in some BBST implementations it's more convenient for nodes to also have a reference to the parent ndoe. This complicates tree rotations because now instead of updating three pointers we need to update six pointers, let's have a look.
+We just finished looking at the case where each node has a reference to the left and right child nodes, but in some BBST implementations it's more convenient for nodes to also have a reference to the parent node. This complicates tree rotations because now instead of updating three pointers we need to update six pointers, let's have a look.
 
 So in this case, where we also have the parent link, every node is doubly linked. We start off with a pointer referencing node A and the first thing we'll want to do is also reference node B and P so we don't lose them as we shuffle pointers.
 

@@ -33,7 +33,7 @@ structure:
   are called abstract syntax trees for easy evaluation. For example, the math
   expression you see on this slides can be broken down into a tree structure.
 
-  Every webpage you visit can be throught of as a tree due to HTML's nested tag
+  Every webpage you visit can be thought of as a tree due to HTML's nested tag
   structure. This structure is used to tell your browser how to easily render
   the page and how it should be displayed.
 
@@ -356,7 +356,7 @@ ROOTING A TREE
 
 Hello and welcome for more tree videos, my name is William, and 
 today we're looking at how to root a
-tree. This is one of those a very basic fundemental transformations
+tree. This is one of those a very basic fundamental transformations
 that's handy to have in your toolkit
 in case you want to or need to work with a rooted tree.
 

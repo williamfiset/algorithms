@@ -114,7 +114,7 @@ Alright, here we are in the source code written in Java. This program has three 
 
 The first thing I recommend you do every-time you setup a flow problem is initialize three variables: n - the number of nodes in your graph, including the source and the sink, then label s and t, the source and sink nodes to have indices n-1 and n-2. The rest of the nodes in your graph should then have indices between 0 and n-3 inclusive. I've always found this to be the easiest way to setup any flow graph.
 
-Next, I create the flow solver by providing the three variables n, s and t as inputs so that the sovler knows how many nodes there are in the graph and which are labeled as the source and sink. Then, I use the solver to actually create the flow graph by adding edges with different capacities.
+Next, I create the flow solver by providing the three variables n, s and t as inputs so that the solver knows how many nodes there are in the graph and which are labeled as the source and sink. Then, I use the solver to actually create the flow graph by adding edges with different capacities.
 
 The next step is to hook up the edges from the source, those would be the ones shown in this picture.
 <SHOW IMAGE>
@@ -131,7 +131,7 @@ After this, I call the getMaxFlow method on the solver which actually runs the F
 
 Followed by printing the max-flow, I also display the interesting edges on the residual graph. First, I get the resulting residual graph from the solver after executing the max flow algorithm, iterate over all the edges, and display the flow on each edge.
 
-Let's actually run this program, and see what the output looks, like shall we? so i just poped ipen a terminal, and For those of you who also have a terminal open and want to play with the code, first just clone the code from Github by typing git clone followed by the repo URL which is github dot com slash william fiset slash algorithms
+Let's actually run this program, and see what the output looks, like shall we? so i just popped open a terminal, and For those of you who also have a terminal open and want to play with the code, first just clone the code from Github by typing git clone followed by the repo URL which is github dot com slash william fiset slash algorithms
 
 $ git clone https://github.com/williamfiset/Algorithms
 
