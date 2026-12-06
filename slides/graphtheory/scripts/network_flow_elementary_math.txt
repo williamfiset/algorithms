@@ -3,7 +3,7 @@ My name is William, we're still talking about Network Flow, and today's topic is
 one or my all time favorite flow problems which is called elementary math. This
 problem is so interesting because its solution uses flow, but it really doesn't 
 hit you as a flow problem to begin with. One of the hardest things about network 
-flow is beleive it or not first identifying that the problem is a flow problem 
+flow is believe it or not first identifying that the problem is a flow problem 
 and then setting it up as so. This is why I'm spending a few videos solving some
 flow problems so you really start understanding the approach in how they are 
 solved.
@@ -172,7 +172,7 @@ result and that all our answer are unique.
 I didn't go into great detail on how to support multiple repeated pairs, but 
 i'll leave that as an exercise to the listener.
 
-Thank you so much for watching, please this this video if you learned something,
+Thank you so much for watching, please this video if you learned something,
 and subscribe for more mathematics and computer science videos.
 
 
