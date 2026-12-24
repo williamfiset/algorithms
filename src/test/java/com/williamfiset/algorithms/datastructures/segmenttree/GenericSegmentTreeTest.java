@@ -464,6 +464,46 @@ public class GenericSegmentTreeTest {
     assertThat(st.rangeQuery(2, 4)).isEqualTo(18);
   }
 
+  @Test
+  public void testMinMaxQueryNegativeMultiplication() {
+    for (GenericSegmentTree.SegmentCombinationFn mode :
+        new GenericSegmentTree.SegmentCombinationFn[] {
+          GenericSegmentTree.SegmentCombinationFn.MIN, GenericSegmentTree.SegmentCombinationFn.MAX
+        }) {
+      long[] values = {2, 1, 3, 4, -1};
+      GenericSegmentTree st =
+          new GenericSegmentTree(values, mode, GenericSegmentTree.RangeUpdateFn.MULTIPLICATION);
+
+      st.rangeUpdate(0, 4, -2);
+      assertThat(st.rangeQuery(0, 4))
+          .isEqualTo(mode == GenericSegmentTree.SegmentCombinationFn.MIN ? -8 : 2);
+
+      // Do not query children before the second update: their lazy multipliers must compose.
+      st.rangeUpdate(0, 4, -3);
+      assertMinMaxRanges(st, new long[] {12, 6, 18, 24, -6}, mode);
+
+      st.rangeUpdate(1, 3, -1);
+      assertMinMaxRanges(st, new long[] {12, -6, -18, -24, -6}, mode);
+
+      st.rangeUpdate(0, 4, 0);
+      st.rangeUpdate(1, 3, -2);
+      assertMinMaxRanges(st, new long[] {0, 0, 0, 0, 0}, mode);
+    }
+  }
+
+  private void assertMinMaxRanges(
+      GenericSegmentTree st, long[] values, GenericSegmentTree.SegmentCombinationFn mode) {
+    for (int l = 0; l < values.length; l++) {
+      for (int r = l; r < values.length; r++) {
+        long expected =
+            mode == GenericSegmentTree.SegmentCombinationFn.MIN
+                ? bruteForceMin(values, l, r)
+                : bruteForceMax(values, l, r);
+        assertThat(st.rangeQuery(l, r)).isEqualTo(expected);
+      }
+    }
+  }
+
   // ======================================================
   //  Edge case: multiply by zero
   // ======================================================
@@ -772,11 +812,11 @@ public class GenericSegmentTreeTest {
   }
 
   // ======================================================
-  //  MIN/MAX + MUL randomized test (positive-only values)
+  //  MIN/MAX + MUL randomized test (bounded signed values)
   // ======================================================
 
   @Test
-  public void testMinMaxMulUpdate_randomized_positiveOnly() {
+  public void testMinMaxMulUpdate_randomized() {
     GenericSegmentTree.SegmentCombinationFn[] combinationFns = {
       GenericSegmentTree.SegmentCombinationFn.MIN,
       GenericSegmentTree.SegmentCombinationFn.MAX,
@@ -784,24 +824,24 @@ public class GenericSegmentTreeTest {
 
     for (GenericSegmentTree.SegmentCombinationFn combinationFn : combinationFns) {
       for (int n = 5; n < 50; n++) {
-        long[] ar = TestUtils.randomLongArray(n, 1, 10);
+        long[] ar = TestUtils.randomLongArray(n, -10, 10);
         GenericSegmentTree st =
             new GenericSegmentTree(
                 ar, combinationFn, GenericSegmentTree.RangeUpdateFn.MULTIPLICATION);
 
         for (int i = 0; i < n; i++) {
-          int j = TestUtils.randValue(0, n - 1);
-          int k = TestUtils.randValue(0, n - 1);
+          int j = TestUtils.randValue(0, n);
+          int k = TestUtils.randValue(0, n);
           int i1 = Math.min(j, k);
           int i2 = Math.max(j, k);
 
-          j = TestUtils.randValue(0, n - 1);
-          k = TestUtils.randValue(0, n - 1);
+          j = TestUtils.randValue(0, n);
+          k = TestUtils.randValue(0, n);
           int i3 = Math.min(j, k);
           int i4 = Math.max(j, k);
 
-          // Only positive multipliers to avoid min/max sign-flip issues
-          long randValue = TestUtils.randValue(1, 3);
+          // At most 49 updates with factors in [-2, 2], so even 10 * 2^49 fits in a long.
+          long randValue = TestUtils.randValue(-2, 3);
 
           bruteForceMulRangeUpdate(ar, i3, i4, randValue);
           st.rangeUpdate(i3, i4, randValue);
@@ -908,7 +948,7 @@ public class GenericSegmentTreeTest {
     for (GenericSegmentTree.SegmentCombinationFn combinationFn : combinationFns) {
       for (GenericSegmentTree.RangeUpdateFn rangeUpdateFn : rangeUpdateFns) {
 
-        // MIN/MAX + MULTIPLICATION may produce incorrect results with negative multipliers
+        // MIN/MAX multiplication is tested separately with bounded values to avoid overflow
         if (rangeUpdateFn == GenericSegmentTree.RangeUpdateFn.MULTIPLICATION
             && (combinationFn == GenericSegmentTree.SegmentCombinationFn.MIN
                 || combinationFn == GenericSegmentTree.SegmentCombinationFn.MAX)) {

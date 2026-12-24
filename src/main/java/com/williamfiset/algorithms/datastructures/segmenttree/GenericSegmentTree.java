@@ -25,14 +25,15 @@
  *   <li>PRODUCT + ADDITION: product(a_i + d) cannot be derived from product(a_i) and d
  * </ul>
  *
- * <p>NOTE: MIN/MAX + MULTIPLICATION may produce incorrect results when multiplying by negative
- * values, since the min can become the max and vice versa.
+ * <p>MIN/MAX + MULTIPLICATION tracks both extrema to support negative multipliers.
+ * Products must fit in a long, since overflow can change the ordering of the values.
  *
  * @author William Fiset, william.alexandre.fiset@gmail.com
  */
 package com.williamfiset.algorithms.datastructures.segmenttree;
 
 import java.util.function.BinaryOperator;
+import java.util.function.LongBinaryOperator;
 
 public class GenericSegmentTree {
 
@@ -64,6 +65,10 @@ public class GenericSegmentTree {
   // The segment tree represented as a binary tree of ranges where t[0] is the
   // root node and the left and right children of node i are i*2+1 and i*2+2.
   private Long[] t;
+
+  // MIN/MAX multiplication also needs the opposite extremum when a negative delta flips order.
+  private long[] oppositeExtremum;
+  private LongBinaryOperator oppositeCombinationFn;
 
   // The delta values associated with each segment. Used for lazy propagation.
   private Long[] lazy;
@@ -155,6 +160,14 @@ public class GenericSegmentTree {
     t = new Long[4 * n];
     lazy = new Long[4 * n];
 
+    if (rangeUpdateFunction == RangeUpdateFn.MULTIPLICATION
+        && (segmentCombinationFunction == SegmentCombinationFn.MIN
+            || segmentCombinationFunction == SegmentCombinationFn.MAX)) {
+      oppositeExtremum = new long[t.length];
+      oppositeCombinationFn =
+          segmentCombinationFunction == SegmentCombinationFn.MIN ? Math::max : Math::min;
+    }
+
     // Select the combination function
     switch (segmentCombinationFunction) {
       case SUM:
@@ -190,7 +203,7 @@ public class GenericSegmentTree {
     //
     //   MIN/MAX + ADDITION:  ruf/lruf both add (min/max shift uniformly)
     //   MIN/MAX + ASSIGN:    ruf/lruf both overwrite
-    //   MIN/MAX + MUL:       ruf/lruf both multiply (only correct for non-negative multipliers)
+    //   MIN/MAX + MUL:       applyUpdate tracks both extrema; lruf multiplies deltas
     //
     //   GCD + ASSIGN:        ruf/lruf both overwrite
     //   GCD + MUL:           ruf/lruf both multiply (gcd(a*d,b*d) = |d|*gcd(a,b))
@@ -299,12 +312,15 @@ public class GenericSegmentTree {
   private void buildSegmentTree(int i, int tl, int tr, long[] values) {
     if (tl == tr) {
       t[i] = values[tl];
+      if (oppositeExtremum != null) {
+        oppositeExtremum[i] = values[tl];
+      }
       return;
     }
     int tm = (tl + tr) / 2;
     buildSegmentTree(2 * i + 1, tl, tm, values);
     buildSegmentTree(2 * i + 2, tm + 1, tr, values);
-    t[i] = combinationFn.apply(t[2 * i + 1], t[2 * i + 2]);
+    combineChildren(i);
   }
 
   /**
@@ -332,12 +348,34 @@ public class GenericSegmentTree {
         rangeQuery(2 * i + 2, tm + 1, tr, Math.max(l, tm + 1), r));
   }
 
+  private void combineChildren(int i) {
+    t[i] = combinationFn.apply(t[2 * i + 1], t[2 * i + 2]);
+    if (oppositeExtremum != null) {
+      oppositeExtremum[i] =
+          oppositeCombinationFn.applyAsLong(
+              oppositeExtremum[2 * i + 1], oppositeExtremum[2 * i + 2]);
+    }
+  }
+
+  private void applyUpdate(int i, int tl, int tr, long delta) {
+    if (oppositeExtremum != null) {
+      // A negative multiplier reverses the order of the two extrema.
+      if (delta < 0) {
+        long previous = t[i];
+        t[i] = oppositeExtremum[i];
+        oppositeExtremum[i] = previous;
+      }
+      oppositeExtremum[i] *= delta;
+    }
+    t[i] = ruf.apply(t[i], tl, tr, delta);
+  }
+
   // Apply the lazy delta value to the current node and push it to the child segments.
   private void propagate(int i, int tl, int tr) {
     if (lazy[i] == null) {
       return;
     }
-    t[i] = ruf.apply(t[i], tl, tr, lazy[i]);
+    applyUpdate(i, tl, tr, lazy[i]);
     propagateLazy(i, tl, tr, lazy[i]);
     lazy[i] = null;
   }
@@ -367,13 +405,13 @@ public class GenericSegmentTree {
       return;
     }
     if (tl == l && tr == r) {
-      t[i] = ruf.apply(t[i], tl, tr, x);
+      applyUpdate(i, tl, tr, x);
       propagateLazy(i, tl, tr, x);
     } else {
       int tm = (tl + tr) / 2;
       rangeUpdate(2 * i + 1, tl, tm, l, Math.min(tm, r), x);
       rangeUpdate(2 * i + 2, tm + 1, tr, Math.max(l, tm + 1), r, x);
-      t[i] = combinationFn.apply(t[2 * i + 1], t[2 * i + 2]);
+      combineChildren(i);
     }
   }
 
