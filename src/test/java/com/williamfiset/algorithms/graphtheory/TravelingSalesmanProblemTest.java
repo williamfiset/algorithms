@@ -18,6 +18,8 @@ public class TravelingSalesmanProblemTest {
       {7, 8, 9}
     };
     assertThrows(
+        IllegalArgumentException.class, () -> new TspDynamicProgrammingRecursive(-1, dist));
+    assertThrows(
         IllegalArgumentException.class, () -> new TspDynamicProgrammingRecursive(321, dist));
   }
 
@@ -28,6 +30,8 @@ public class TravelingSalesmanProblemTest {
       {4, 5, 6},
       {7, 8, 9}
     };
+    assertThrows(
+        IllegalArgumentException.class, () -> new TspDynamicProgrammingIterative(-1, dist));
     assertThrows(
         IllegalArgumentException.class, () -> new TspDynamicProgrammingIterative(321, dist));
   }
