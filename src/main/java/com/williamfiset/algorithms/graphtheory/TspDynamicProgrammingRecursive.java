@@ -39,14 +39,15 @@ public class TspDynamicProgrammingRecursive {
 
     // Validate inputs.
     if (N <= 2) throw new IllegalStateException("TSP on 0, 1 or 2 nodes doesn't make sense.");
-    if (N != distance[0].length)
-      throw new IllegalArgumentException("Matrix must be square (N x N)");
+    for (double[] row : distance) {
+      if (row == null || row.length != N)
+        throw new IllegalArgumentException("Matrix must be square (N x N)");
+    }
     if (START_NODE < 0 || START_NODE >= N)
       throw new IllegalArgumentException("Starting node must be: 0 <= startNode < N");
-    if (N > 32)
-      throw new IllegalArgumentException(
-          "Matrix too large! A matrix that size for the DP TSP problem with a time complexity of"
-              + "O(n^2*2^n) requires way too much computation for any modern home computer to handle");
+    // The number of subsets (1 << N) must be a positive int array length.
+    if (N >= Integer.SIZE - 1)
+      throw new IllegalArgumentException("Too many nodes for the subset table.");
 
     // The finished state is when the finished state mask has all bits are set to
     // one (meaning all the nodes have been visited).
