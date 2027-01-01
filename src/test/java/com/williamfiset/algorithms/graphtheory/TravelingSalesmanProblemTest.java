@@ -34,20 +34,38 @@ public class TravelingSalesmanProblemTest {
 
   @Test
   public void testTspRecursiveNonSquareMatrix() {
-    double[][] dist = {
-      {1, 2, 3},
-      {4, 5, 6}
-    };
-    assertThrows(IllegalStateException.class, () -> new TspDynamicProgrammingRecursive(dist));
+    double[][] dist = new double[3][2];
+    assertThrows(IllegalArgumentException.class, () -> new TspDynamicProgrammingRecursive(dist));
   }
 
   @Test
   public void testTspIterativeNonSquareMatrix() {
-    double[][] dist = {
-      {1, 2, 3},
-      {4, 5, 6}
-    };
+    double[][] dist = new double[3][2];
     assertThrows(IllegalStateException.class, () -> new TspDynamicProgrammingIterative(dist));
+  }
+
+  @Test
+  public void testTspRaggedMatrix() {
+    double[][] dist = {{0, 1, 2}, {1, 0}, {2, 3, 0}};
+    assertThrows(IllegalStateException.class, () -> new TspDynamicProgrammingIterative(dist));
+    assertThrows(IllegalArgumentException.class, () -> new TspDynamicProgrammingRecursive(dist));
+  }
+
+  @Test
+  public void testTspNullRow() {
+    double[][] dist = {{0, 1, 2}, {1, 0, 3}, null};
+    assertThrows(IllegalStateException.class, () -> new TspDynamicProgrammingIterative(dist));
+    assertThrows(IllegalArgumentException.class, () -> new TspDynamicProgrammingRecursive(dist));
+  }
+
+  @Test
+  public void testTspTooManyNodes() {
+    // Only construct the solvers. Solving would try to allocate the exponential DP tables.
+    for (int n : new int[] {31, 32, 33}) {
+      double[][] dist = new double[n][n];
+      assertThrows(IllegalArgumentException.class, () -> new TspDynamicProgrammingIterative(dist));
+      assertThrows(IllegalArgumentException.class, () -> new TspDynamicProgrammingRecursive(dist));
+    }
   }
 
   @Test
